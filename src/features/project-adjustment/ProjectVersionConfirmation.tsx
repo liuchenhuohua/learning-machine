@@ -59,7 +59,7 @@ export function ProjectVersionConfirmation() {
       <button className="text-button" disabled={historyPending || saving} onClick={() => navigate("project-adjustment")}><ArrowLeft size={15} />返回继续修改</button>
       <button className="button primary" disabled={!rawDiff || !note.trim() || saving} onClick={saveVersion}>{historyPending ? <RotateCcw size={16} /> : <CheckCircle2 size={16} />}{saving ? "正在保存…" : historyPending ? "重试记录历史" : "确认保存新版本"}</button>
     </div>
-    <header className="confirmation-intro"><p className="eyebrow">REVIEW CHANGES</p><h1>确认项目书修改</h1><p>保存前检查具体变化，并记录这次调整的原因。</p></header>
+    <header className="confirmation-intro"><p className="eyebrow">变更确认</p><h1>确认项目书修改</h1><p>保存前检查具体变化，并记录这次调整的原因。</p></header>
     <section className="confirmation-meta">
       <div><span>关联反馈</span><strong>{draft.feedbackTitle}</strong><small>{formatFeedbackTime(draft.feedbackCreatedAt)}</small></div>
       <label><span><GitCommitHorizontal size={14} />版本说明</span><input aria-label="版本说明" value={note} disabled={historyPending} onChange={event => { setNote(event.target.value); updateDraft({ versionNote: event.target.value }); }} /></label>

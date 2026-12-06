@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAppStore } from "../../stores/appStore";
 import type { ProjectAdjustmentDraft } from "../../types/domain";
 import { ProjectAdjustmentWorkspace } from "./ProjectAdjustmentWorkspace";
@@ -56,6 +56,25 @@ describe("ProjectAdjustmentWorkspace", () => {
 
     expect(useAppStore.getState().view).toBe("feedback");
     expect(useAppStore.getState().projectAdjustment).toEqual(draft);
+  });
+
+  it("confirms before leaving when the project draft has unsaved edits", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<ProjectAdjustmentWorkspace />);
+    useAppStore.getState().updateProjectAdjustment({ draftProjectContent: "# 项目书\n\n未保存的修改" });
+
+    await user.click(screen.getByRole("button", { name: "返回反馈" }));
+
+    expect(confirmSpy).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().view).toBe("project-adjustment");
+    expect(useAppStore.getState().projectAdjustment?.draftProjectContent).toContain("未保存的修改");
+
+    confirmSpy.mockReturnValue(true);
+    await user.click(screen.getByRole("button", { name: "返回反馈" }));
+
+    expect(useAppStore.getState().view).toBe("feedback");
+    expect(useAppStore.getState().projectAdjustment).toBeNull();
   });
 
   it("shows a safe recovery action when the adjustment draft is missing", async () => {

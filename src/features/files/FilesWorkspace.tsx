@@ -117,7 +117,7 @@ export function FilesWorkspace() {
   const displayedFiles = native ? files : demoFiles;
   return <div className="files-page">
     <aside className="file-pane">
-      <div className="file-pane-head"><div><p className="eyebrow">PROJECT FILES</p><h2>资料与笔记</h2></div><button title="刷新文件树" onClick={refresh}><MoreHorizontal size={17}/></button></div>
+      <div className="file-pane-head"><div><p className="eyebrow">项目文件</p><h2>资料与笔记</h2></div><button title="刷新文件树" onClick={refresh}><MoreHorizontal size={17}/></button></div>
       <div className="file-tools"><button title="新建 Markdown" onClick={createMarkdown}><FilePlus2 size={16}/></button><button title="新建文件夹" onClick={createFolder}><FolderPlus size={16}/></button><button title="导入文件" onClick={importFiles}><Upload size={16}/></button><span title={targetDirectory}>新建于：{targetDirectory}</span></div>
       {error && <div className="error-banner file-error">{error}</div>}
       <div className="file-tree"><FileNodes files={displayedFiles} selected={selected?.path ?? ""} dragged={dragged} movable={native} onSelect={openEntry} onDragStart={setDragged} onDragEnd={() => setDragged(null)} onMove={moveEntry}/></div>

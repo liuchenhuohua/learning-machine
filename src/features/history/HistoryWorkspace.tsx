@@ -54,7 +54,7 @@ export function HistoryWorkspace({ showDiff: _showDiff }: { showDiff: boolean })
   }, [project?.path, native, selectedCommit?.hash]);
 
   return <div className="history-workspace">
-    <header className="history-header"><div><p className="eyebrow">PROJECT DOCUMENT HISTORY</p><h1>项目书历史</h1><p>选择一个版本，查看项目书具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>Git 版本记录已启用</span></header>
+    <header className="history-header"><div><p className="eyebrow">版本历史</p><h1>项目书历史</h1><p>选择一个版本，查看项目书具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>Git 版本记录已启用</span></header>
     {error && <div className="error-banner history-error">{error}</div>}
     <div className="history-browser project-only">
       <aside className="commit-pane" aria-label="项目书版本">

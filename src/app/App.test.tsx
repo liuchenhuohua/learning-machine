@@ -50,4 +50,43 @@ describe("Learning Machine workspace", () => {
     expect(useAppStore.getState().project?.name).toBe("当前项目");
     finishOpening();
   });
+
+  it("defaults to light theme, toggles to dark, and hides unimplemented topbar placeholders", async () => {
+    const user = userEvent.setup();
+    useAppStore.getState().openProject({ path: "demo", name: "2027 考研", createdAt: "2026-08-29T08:00:00+08:00", status: "active" });
+    render(<App />);
+
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.queryByRole("button", { name: "搜索" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "设置" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "切换主题" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("prompts before navigating away from project adjustment with unsaved changes", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    useAppStore.getState().openProject({ path: "demo", name: "2027 考研", createdAt: "2026-08-29T08:00:00+08:00", status: "active" });
+    useAppStore.getState().startProjectAdjustment({
+      feedbackPath: "feedback/2026-09-28-01.md",
+      feedbackTitle: "阶段复盘",
+      feedbackCreatedAt: "2026-09-28T10:00:00+08:00",
+      feedbackContent: "需要调整",
+      originalProjectContent: "原内容",
+      draftProjectContent: "已修改内容",
+      projectModifiedAt: "1759000000000",
+      versionNote: "调整",
+      saveState: "editing"
+    });
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "项目概览" }));
+    expect(confirmSpy).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().view).toBe("project-adjustment");
+
+    confirmSpy.mockReturnValue(true);
+    await user.click(screen.getByRole("button", { name: "项目概览" }));
+    expect(useAppStore.getState().view).toBe("overview");
+  });
 });

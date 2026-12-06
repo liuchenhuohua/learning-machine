@@ -25,7 +25,7 @@ type AppState = {
 const initialState = {
   view: "launcher" as const,
   project: null,
-  theme: "system" as const,
+  theme: "light" as const,
   selectedPath: null,
   projectAdjustment: null,
   recentProjects: [] as LearningProject[]

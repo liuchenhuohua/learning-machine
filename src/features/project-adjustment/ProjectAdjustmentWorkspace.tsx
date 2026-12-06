@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, FileWarning, MessageSquareText, NotebookPen } from "lucide-react";
 import { MarkdownEditor } from "../../components/editor/MarkdownEditor";
 import { useAppStore } from "../../stores/appStore";
+import { confirmLeaveUnsavedAdjustment } from "./unsavedAdjustment";
 
 export function ProjectAdjustmentWorkspace() {
   const draft = useAppStore(state => state.projectAdjustment);
@@ -16,13 +17,18 @@ export function ProjectAdjustmentWorkspace() {
     </div>;
   }
 
+  function handleBackToFeedback() {
+    if (!confirmLeaveUnsavedAdjustment()) return;
+    navigate("feedback");
+  }
+
   return <div className="page project-adjustment-page">
     <div className="adjustment-toolbar">
-      <button className="text-button" onClick={() => navigate("feedback")}><ArrowLeft size={15} />返回反馈</button>
+      <button className="text-button" onClick={handleBackToFeedback}><ArrowLeft size={15} />返回反馈</button>
       <button className="button primary" onClick={() => navigate("project-version-confirmation")}>查看修改差异<ArrowRight size={16} /></button>
     </div>
     <header className="adjustment-intro">
-      <p className="eyebrow">FEEDBACK → PROJECT DOCUMENT</p>
+      <p className="eyebrow">反馈 → 项目书</p>
       <h1>根据反馈调整项目书</h1>
       <p>反馈是现实证据，项目书是当前假设；由你决定修改哪些部分。</p>
     </header>

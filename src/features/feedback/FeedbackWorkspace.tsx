@@ -66,31 +66,68 @@ export function FeedbackWorkspace({ editing }: { editing: boolean }) {
     return () => { cancelled = true; };
   }, [project?.path, editing, native]);
 
+  async function openAdjustmentFromFeedback(params: {
+    path: string;
+    title?: string;
+    createdAt: string;
+    feedbackContent: string;
+  }) {
+    if (!project || !native) return;
+    const projectDocument = await desktopApi.readDocument(project.path, "project.md");
+    const feedbackTitle =
+      params.title?.trim() ||
+      params.feedbackContent.split("\n").find(line => line.startsWith("# "))?.slice(2).trim() ||
+      params.path.split("/").pop()?.replace(".md", "") ||
+      "学习反馈";
+    startProjectAdjustment({
+      feedbackPath: params.path,
+      feedbackTitle,
+      feedbackCreatedAt: params.createdAt,
+      feedbackContent: params.feedbackContent,
+      originalProjectContent: projectDocument.content,
+      draftProjectContent: projectDocument.content,
+      projectModifiedAt: projectDocument.modifiedAt,
+      versionNote: "根据反馈调整项目书",
+      saveState: "editing"
+    });
+  }
+
   async function saveFeedback(adjustProject = false) {
+    if (!content.trim()) {
+      setError("请先填写反馈内容");
+      return;
+    }
     try {
       if (project && native) {
         const document = await desktopApi.createFeedback(project.path, content);
         await desktopApi.gitCommit(project.path, `feedback: add learning feedback ${document.path.split("/").pop()?.replace(".md", "")}`).catch(() => undefined);
         selectPath(document.path);
         if (adjustProject) {
-          const projectDocument = await desktopApi.readDocument(project.path, "project.md");
-          const feedbackTitle = content.split("\n").find(line => line.startsWith("# "))?.slice(2).trim() || document.path.split("/").pop()?.replace(".md", "") || "学习反馈";
-          startProjectAdjustment({
-            feedbackPath: document.path,
-            feedbackTitle,
-            feedbackCreatedAt: new Date().toISOString(),
-            feedbackContent: content,
-            originalProjectContent: projectDocument.content,
-            draftProjectContent: projectDocument.content,
-            projectModifiedAt: projectDocument.modifiedAt,
-            versionNote: "根据反馈调整项目书",
-            saveState: "editing"
+          await openAdjustmentFromFeedback({
+            path: document.path,
+            createdAt: new Date().toISOString(),
+            feedbackContent: content
           });
           return;
         }
       }
       setError("");
       navigate("feedback");
+    } catch (cause) {
+      setError(humanizeError(cause));
+    }
+  }
+
+  async function adjustFromSelectedFeedback() {
+    if (!selectedFeedback) return;
+    try {
+      setError("");
+      await openAdjustmentFromFeedback({
+        path: selectedFeedback.path,
+        title: selectedFeedback.title,
+        createdAt: selectedFeedback.createdAt,
+        feedbackContent: selectedDocument
+      });
     } catch (cause) {
       setError(humanizeError(cause));
     }
@@ -133,7 +170,7 @@ export function FeedbackWorkspace({ editing }: { editing: boolean }) {
 
   if (editing) return <div className="page feedback-editor">
     <button className="text-button" onClick={() => navigate("feedback")}><ArrowLeft size={15}/>返回反馈列表</button>
-    <div className="page-intro compact"><div><p className="eyebrow">OPEN FEEDBACK</p><h1>新建学习反馈</h1><p>自由记录实际发生的事情，再决定是否调整项目书。</p></div><div className="button-group"><button className="button" onClick={() => saveFeedback(false)}><Save size={16}/>保存反馈</button><button className="button primary" onClick={() => saveFeedback(true)}><ArrowRight size={16}/>保存并调整项目书</button></div></div>
+    <div className="page-intro compact"><div><p className="eyebrow">学习复盘</p><h1>新建学习反馈</h1><p>自由记录实际发生的事情，再决定是否调整项目书。</p></div><div className="button-group"><button className="button secondary" onClick={() => saveFeedback(false)}><Save size={16}/>仅保存反馈</button><button className="button primary" onClick={() => saveFeedback(true)}>保存并去调整计划 →</button></div></div>
     <div className="feedback-date"><Calendar size={15}/>{today} · 将保存为 feedback/{today}-01.md</div>
     {error && <div className="error-banner">{error}</div>}
     {templateNotice && <div className="saved-callout"><FileText size={17}/><div><strong>{templateNotice}</strong><span>模板内容已追加到当前反馈。</span></div></div>}
@@ -143,7 +180,7 @@ export function FeedbackWorkspace({ editing }: { editing: boolean }) {
   </div>;
 
   return <div className="page feedback-page">
-    <div className="page-intro compact"><div><p className="eyebrow">LEARNING FEEDBACK</p><h1>反馈</h1><p>用现实校准计划，让每次学习都能推动下一次调整。</p></div><button className="button primary" onClick={() => navigate("feedback-editor")}><Plus size={17}/>新建反馈</button></div>
+    <div className="page-intro compact"><div><p className="eyebrow">学习反馈</p><h1>反馈</h1><p>用现实校准计划，让每次学习都能推动下一次调整。</p></div><button className="button primary" onClick={() => navigate("feedback-editor")}><Plus size={17}/>新建反馈</button></div>
     {error && <div className="error-banner">{error}</div>}
     <div className="feedback-layout">
       <div className="feedback-list">
@@ -152,7 +189,7 @@ export function FeedbackWorkspace({ editing }: { editing: boolean }) {
       </div>
       <article className="feedback-detail">
         {native ? selectedFeedback ? <>
-          <div className="detail-actions"><div><span>{new Date(Number(selectedFeedback.createdAt)).toLocaleString("zh-CN")}</span><strong>{selectedFeedback.title || selectedFeedback.path.split("/").pop()}</strong></div><button className="button danger" onClick={deleteFeedback}><Trash2 size={15}/>删除反馈</button></div>
+          <div className="detail-actions"><div><span>{new Date(Number(selectedFeedback.createdAt)).toLocaleString("zh-CN")}</span><strong>{selectedFeedback.title || selectedFeedback.path.split("/").pop()}</strong></div><div className="button-group"><button className="button primary" onClick={adjustFromSelectedFeedback}><ArrowRight size={15}/>根据此反馈调整计划</button><button className="button danger" onClick={deleteFeedback}><Trash2 size={15}/>删除反馈</button></div></div>
           <MarkdownEditor value={selectedDocument} onChange={() => undefined} preview />
           {selectedFeedback.requestsAdjustment && <div className="adjust-callout"><span>这份反馈建议修改当前项目书</span><button onClick={() => navigate("project-document")}>打开项目书 <ArrowRight size={14}/></button></div>}
         </> : <div className="feedback-detail-empty"><FileText size={32}/><strong>还没有反馈</strong><span>新建反馈后会在这里以只读方式预览。</span></div> : <DemoFeedback navigate={navigate}/>} 

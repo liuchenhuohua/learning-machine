@@ -30,7 +30,7 @@ export function Launcher() {
   return <main className="launcher">
     <header className="launcher-brand"><div className="brand-mark"><Sparkles size={18} /></div><span>Learning Machine</span><small>学习机</small></header>
     <section className="launcher-hero">
-      <p className="eyebrow">LOCAL-FIRST LEARNING WORKSPACE</p>
+      <p className="eyebrow">本地优先学习工作台</p>
       <h1>选择一个学习项目</h1>
       <p className="hero-copy">把计划放进现实，用高频反馈持续修正。所有资料、笔记和学习历史，都留在你自己的电脑里。</p>
       <div className="launcher-actions">
@@ -40,7 +40,7 @@ export function Launcher() {
       {error && <div className="error-banner">{error}</div>}
     </section>
     <section className="recent-section">
-      <div className="section-heading"><div><span className="eyebrow">RECENT</span><h2>最近项目</h2></div><span className="muted">{visibleProjects.filter(p => p.status === "active").length} 个活跃项目</span></div>
+      <div className="section-heading"><div><span className="eyebrow">最近打开</span><h2>最近项目</h2></div><span className="muted">{visibleProjects.filter(p => p.status === "active").length} 个活跃项目</span></div>
       {visibleProjects.map(project => <button key={project.path} className="project-card" onClick={() => openRecent(project)}>
         <div className="project-monogram">{project.name.slice(-1)}</div><div className="project-card-copy"><strong>{project.name}</strong><span>{project.description || "本地学习项目"} · 最近打开</span></div><span className="status-dot">{project.status === "active" ? "活跃" : "已归档"}</span><ArrowRight size={18} />
       </button>)}

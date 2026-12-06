@@ -28,13 +28,31 @@ describe("FeedbackWorkspace", () => {
       modifiedAt: "1756425600000"
     });
     vi.spyOn(desktopApi, "gitCommit").mockResolvedValue(undefined);
+    vi.spyOn(desktopApi, "pickMarkdownTemplate").mockResolvedValue("C:/templates/review.md");
+    vi.spyOn(desktopApi, "importMarkdownTemplate").mockResolvedValue({
+      path: "materials/templates/review.md",
+      content: "# 学习反馈",
+      modifiedAt: "1756425600000"
+    });
     useAppStore.getState().navigate("feedback-editor");
     render(<FeedbackWorkspace editing />);
 
-    await user.click(screen.getByRole("button", { name: "保存反馈" }));
+    await user.click(screen.getByRole("button", { name: "插入完整复盘模板" }));
+    await user.click(screen.getByRole("button", { name: "仅保存反馈" }));
 
     await waitFor(() => expect(useAppStore.getState().view).toBe("feedback"));
     expect(useAppStore.getState().selectedPath).toBe("feedback/2026-08-29-01.md");
+  });
+
+  it("blocks saving empty feedback and shows an error prompt", async () => {
+    const user = userEvent.setup();
+    const createFeedback = vi.spyOn(desktopApi, "createFeedback");
+    render(<FeedbackWorkspace editing />);
+
+    await user.click(screen.getByRole("button", { name: "仅保存反馈" }));
+
+    expect(createFeedback).not.toHaveBeenCalled();
+    expect(screen.getByText("请先填写反馈内容")).toBeInTheDocument();
   });
 
   it("starts with a blank editor and reveals optional writing prompts", async () => {
@@ -89,7 +107,7 @@ describe("FeedbackWorkspace", () => {
     render(<FeedbackWorkspace editing />);
 
     await user.click(screen.getByRole("button", { name: "插入完整复盘模板" }));
-    await user.click(screen.getByRole("button", { name: "保存并调整项目书" }));
+    await user.click(screen.getByRole("button", { name: "保存并去调整计划 →" }));
 
     await waitFor(() => expect(useAppStore.getState().view).toBe("project-adjustment"));
     expect(useAppStore.getState().projectAdjustment).toMatchObject({
@@ -125,6 +143,38 @@ describe("FeedbackWorkspace", () => {
 
     await waitFor(() => expect(remove).toHaveBeenCalledWith(project.path, "feedback/2026-08-28-01.md"));
     expect(screen.getByText("还没有反馈")).toBeInTheDocument();
+  });
+
+  it("opens project adjustment from any saved feedback detail", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(desktopApi, "listFeedback").mockResolvedValue([{
+      path: "feedback/2026-08-28-01.md",
+      createdAt: "1756339200000",
+      title: "常规复盘",
+      requestsAdjustment: false
+    }]);
+    vi.spyOn(desktopApi, "readDocument").mockImplementation(async (_projectPath, docPath) => {
+      if (docPath === "project.md") {
+        return { path: "project.md", content: "# 当前项目书", modifiedAt: "1756339300000" };
+      }
+      return {
+        path: "feedback/2026-08-28-01.md",
+        content: "# 常规复盘\n\n这是已保存的反馈。",
+        modifiedAt: "1756339200000"
+      };
+    });
+    render(<FeedbackWorkspace editing={false} />);
+
+    await user.click(await screen.findByRole("button", { name: "根据此反馈调整计划" }));
+
+    await waitFor(() => expect(useAppStore.getState().view).toBe("project-adjustment"));
+    expect(useAppStore.getState().projectAdjustment).toMatchObject({
+      feedbackPath: "feedback/2026-08-28-01.md",
+      feedbackTitle: "常规复盘",
+      feedbackContent: "# 常规复盘\n\n这是已保存的反馈。",
+      originalProjectContent: "# 当前项目书",
+      draftProjectContent: "# 当前项目书"
+    });
   });
 
   it("keeps deletion available for a saved feedback file with empty content", async () => {
