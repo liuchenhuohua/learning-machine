@@ -40,7 +40,7 @@ export function FilesWorkspace() {
   }
 
   async function createMarkdown() {
-    const raw = window.prompt(`在 ${targetDirectory} 中新建 Markdown`, "新笔记.md");
+    const raw = window.prompt(`在 ${targetDirectory} 中新建笔记（.md）`, "新笔记.md");
     if (!raw || !project || !native) return;
     const name = raw.toLowerCase().endsWith(".md") ? raw : `${raw}.md`;
     const path = `${targetDirectory}/${name}`;
@@ -121,7 +121,7 @@ export function FilesWorkspace() {
       <div className="file-tools"><button title="新建 Markdown" onClick={createMarkdown}><FilePlus2 size={16}/></button><button title="新建文件夹" onClick={createFolder}><FolderPlus size={16}/></button><button title="导入文件" onClick={importFiles}><Upload size={16}/></button><span title={targetDirectory}>新建于：{targetDirectory}</span></div>
       {error && <div className="error-banner file-error">{error}</div>}
       <div className="file-tree"><FileNodes files={displayedFiles} selected={selected?.path ?? ""} dragged={dragged} movable={native} onSelect={openEntry} onDragStart={setDragged} onDragEnd={() => setDragged(null)} onMove={moveEntry}/></div>
-      <div className="file-pane-foot"><FolderOpen size={15}/>仅管理 materials 与 notes</div>
+      <div className="file-pane-foot"><FolderOpen size={15}/>仅管理资料（materials）与笔记（notes）目录</div>
     </aside>
     <section className="file-editor">
       <FileHeader selected={selected} onRename={renameSelected} onDelete={deleteSelected} onSave={persist}/>

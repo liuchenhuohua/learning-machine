@@ -64,9 +64,8 @@ describe("Learning Machine workspace", () => {
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  it("prompts before navigating away from project adjustment with unsaved changes", async () => {
+  it("prompts with an in-app dialog before navigating away from project adjustment with unsaved changes", async () => {
     const user = userEvent.setup();
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
     useAppStore.getState().openProject({ path: "demo", name: "2027 考研", createdAt: "2026-08-29T08:00:00+08:00", status: "active" });
     useAppStore.getState().startProjectAdjustment({
       feedbackPath: "feedback/2026-09-28-01.md",
@@ -82,11 +81,10 @@ describe("Learning Machine workspace", () => {
     render(<App />);
 
     await user.click(screen.getByRole("button", { name: "项目概览" }));
-    expect(confirmSpy).toHaveBeenCalledOnce();
+    expect(screen.getByRole("dialog", { name: "当前修改尚未保存" })).toBeInTheDocument();
     expect(useAppStore.getState().view).toBe("project-adjustment");
 
-    confirmSpy.mockReturnValue(true);
-    await user.click(screen.getByRole("button", { name: "项目概览" }));
+    await user.click(screen.getByRole("button", { name: "放弃修改并离开" }));
     expect(useAppStore.getState().view).toBe("overview");
   });
 });

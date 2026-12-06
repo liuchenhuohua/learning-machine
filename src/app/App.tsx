@@ -8,9 +8,7 @@ export function App() {
   const { project, view, theme } = useAppStore();
 
   useEffect(() => {
-    const followsDarkSystem = theme === "system" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const dark = theme === "dark" || followsDarkSystem;
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
   }, [theme]);
 
   if (!project && view === "create-project") return <CreateProject />;

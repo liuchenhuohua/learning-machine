@@ -7,8 +7,8 @@ import { DiffViewer } from "./DiffViewer";
 import { MarkdownEditor } from "../../components/editor/MarkdownEditor";
 
 const demoCommits: GitCommit[] = [
-  { hash: "demo-plan", message: "plan: 调整数学学习时间", kind: "project", author: "Learning Machine", timestamp: "2026-08-29T22:41:00+08:00", relatedFeedbackPath: "feedback/demo.md" },
-  { hash: "demo-initial", message: "chore: initialize learning project", kind: "system", author: "Learning Machine", timestamp: "2026-08-20T20:00:00+08:00" }
+  { hash: "demo-plan", message: "plan: 调整数学学习时间", kind: "project", author: "学习机", timestamp: "2026-08-29T22:41:00+08:00", relatedFeedbackPath: "feedback/demo.md" },
+  { hash: "demo-initial", message: "chore: 初始化学习项目", kind: "system", author: "学习机", timestamp: "2026-08-20T20:00:00+08:00" }
 ];
 const projectDocument: GitChangedFile = { path: "project.md", status: "modified" };
 const demoDiff = "@@ -6,3 +6,4 @@\n ## 当前学习策略\n-每天完成两讲数学课程。\n+每天完成一讲数学课程。\n+晚间增加 30 分钟错题复盘。";
@@ -65,13 +65,13 @@ export function HistoryWorkspace({ showDiff: _showDiff }: { showDiff: boolean })
         })}
       </aside>
       <main className="history-version-detail">{selectedCommit ? <>
-        <section className="history-reason" aria-label="修改原因"><header><div><span>DECISION CONTEXT</span><h2>为什么改</h2></div>{feedbackReason.path && <code>{feedbackReason.path}</code>}</header><div className="history-reason-body">
+        <section className="history-reason" aria-label="修改原因"><header><div><span>修改依据</span><h2>为什么改</h2></div>{feedbackReason.path && <code>{feedbackReason.path}</code>}</header><div className="history-reason-body">
           {feedbackReason.status === "loading" && <div className="pane-loading">正在读取关联反馈…</div>}
           {feedbackReason.status === "ready" && <MarkdownEditor value={feedbackReason.content} onChange={() => undefined} preview />}
           {feedbackReason.status === "none" && <div className="history-reason-empty"><strong>未关联反馈</strong><span>这是旧版本或普通项目书提交，仍可查看下方差异。</span></div>}
           {feedbackReason.status === "missing" && <div className="history-reason-empty"><strong>关联反馈文件不可用</strong><span>文件可能已被移动或删除，下方项目书差异仍然保留。</span></div>}
         </div></section>
-        <section className="history-change" aria-label="项目书修改"><header><span>PROJECT DOCUMENT DIFF</span><h2>改了什么</h2></header><div className="history-change-body"><DiffViewer key={selectedCommit.hash} file={projectDocument} raw={rawDiff}/></div></section>
+        <section className="history-change" aria-label="项目书修改"><header><span>变更详情</span><h2>改了什么</h2></header><div className="history-change-body"><DiffViewer key={selectedCommit.hash} file={projectDocument} raw={rawDiff}/></div></section>
       </> : <div className="history-empty"><GitCompareArrows size={30}/><strong>选择一个项目书版本</strong><span>修改原因和差异将在这里显示。</span></div>}</main>
     </div>
   </div>;

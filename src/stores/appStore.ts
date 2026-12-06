@@ -10,6 +10,7 @@ type AppState = {
   theme: ThemeMode;
   selectedPath: string | null;
   projectAdjustment: ProjectAdjustmentDraft | null;
+  pendingLeaveTarget: AppView | "close-project" | null;
   recentProjects: LearningProject[];
   navigate: (view: AppView) => void;
   openProject: (project: LearningProject) => void;
@@ -19,6 +20,9 @@ type AppState = {
   startProjectAdjustment: (draft: ProjectAdjustmentDraft) => void;
   updateProjectAdjustment: (patch: Partial<ProjectAdjustmentDraft>) => void;
   clearProjectAdjustment: () => void;
+  requestLeaveAdjustment: (target: AppView | "close-project") => void;
+  cancelLeaveAdjustment: () => void;
+  confirmLeaveAdjustment: () => void;
   reset: () => void;
 };
 
@@ -28,18 +32,42 @@ const initialState = {
   theme: "light" as const,
   selectedPath: null,
   projectAdjustment: null,
+  pendingLeaveTarget: null as AppView | "close-project" | null,
   recentProjects: [] as LearningProject[]
 };
 
 export const useAppStore = create<AppState>()(persist((set) => ({
   ...initialState,
-  navigate: (view) => set({ view }),
-  openProject: (project) => set((state) => ({ project, view: "overview", selectedPath: null, projectAdjustment: null, recentProjects: [project, ...state.recentProjects.filter(item => item.path !== project.path)].slice(0, 8) })),
-  closeProject: () => set({ project: null, view: "launcher", selectedPath: null, projectAdjustment: null }),
+  navigate: (view) => set({ view, pendingLeaveTarget: null }),
+  openProject: (project) => set((state) => ({ project, view: "overview", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, recentProjects: [project, ...state.recentProjects.filter(item => item.path !== project.path)].slice(0, 8) })),
+  closeProject: () => set({ project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null }),
   setTheme: (theme) => set({ theme }),
   selectPath: (selectedPath) => set({ selectedPath }),
-  startProjectAdjustment: (projectAdjustment) => set({ projectAdjustment, view: "project-adjustment" }),
+  startProjectAdjustment: (projectAdjustment) => set({ projectAdjustment, view: "project-adjustment", pendingLeaveTarget: null }),
   updateProjectAdjustment: (patch) => set((state) => ({ projectAdjustment: state.projectAdjustment ? { ...state.projectAdjustment, ...patch } : null })),
-  clearProjectAdjustment: () => set({ projectAdjustment: null }),
+  clearProjectAdjustment: () => set({ projectAdjustment: null, pendingLeaveTarget: null }),
+  requestLeaveAdjustment: (pendingLeaveTarget) => set({ pendingLeaveTarget }),
+  cancelLeaveAdjustment: () => set({ pendingLeaveTarget: null }),
+  confirmLeaveAdjustment: () => set((state) => {
+    if (state.pendingLeaveTarget === "close-project") {
+      return { project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null };
+    }
+    return {
+      projectAdjustment: null,
+      pendingLeaveTarget: null,
+      view: state.pendingLeaveTarget ?? "feedback"
+    };
+  }),
   reset: () => set(initialState)
-}), { name: "learning-machine-preferences", partialize: (state) => ({ theme: state.theme, recentProjects: state.recentProjects }) }));
+}), {
+  name: "learning-machine-preferences",
+  version: 2,
+  migrate: (persisted, version) => {
+    const state = (persisted ?? {}) as { theme?: ThemeMode; recentProjects?: LearningProject[] };
+    return {
+      recentProjects: Array.isArray(state.recentProjects) ? state.recentProjects : [],
+      theme: version < 2 || state.theme !== "dark" ? "light" : "dark"
+    };
+  },
+  partialize: (state) => ({ theme: state.theme, recentProjects: state.recentProjects })
+}));

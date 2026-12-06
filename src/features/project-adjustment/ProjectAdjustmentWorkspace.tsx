@@ -1,12 +1,15 @@
 import { ArrowLeft, ArrowRight, FileWarning, MessageSquareText, NotebookPen } from "lucide-react";
 import { MarkdownEditor } from "../../components/editor/MarkdownEditor";
 import { useAppStore } from "../../stores/appStore";
-import { confirmLeaveUnsavedAdjustment } from "./unsavedAdjustment";
 
 export function ProjectAdjustmentWorkspace() {
   const draft = useAppStore(state => state.projectAdjustment);
+  const pendingLeaveTarget = useAppStore(state => state.pendingLeaveTarget);
   const navigate = useAppStore(state => state.navigate);
   const updateProjectAdjustment = useAppStore(state => state.updateProjectAdjustment);
+  const requestLeaveAdjustment = useAppStore(state => state.requestLeaveAdjustment);
+  const cancelLeaveAdjustment = useAppStore(state => state.cancelLeaveAdjustment);
+  const confirmLeaveAdjustment = useAppStore(state => state.confirmLeaveAdjustment);
 
   if (!draft) {
     return <div className="page adjustment-missing">
@@ -18,11 +21,27 @@ export function ProjectAdjustmentWorkspace() {
   }
 
   function handleBackToFeedback() {
-    if (!confirmLeaveUnsavedAdjustment()) return;
+    if (draft && draft.draftProjectContent !== draft.originalProjectContent) {
+      requestLeaveAdjustment("feedback");
+      return;
+    }
     navigate("feedback");
   }
 
   return <div className="page project-adjustment-page">
+    {pendingLeaveTarget && (
+      <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unsaved-adjustment-title">
+        <div className="modal-card">
+          <h2 id="unsaved-adjustment-title">当前修改尚未保存</h2>
+          <p>你对项目书的修改尚未保存。建议先点击“查看修改差异”并保存，或确认放弃修改后再离开。</p>
+          <div className="modal-actions">
+            <button className="button danger" onClick={confirmLeaveAdjustment}>放弃修改并离开</button>
+            <button className="button secondary" onClick={cancelLeaveAdjustment}>继续编辑</button>
+            <button className="button primary" onClick={() => { cancelLeaveAdjustment(); navigate("project-version-confirmation"); }}>去查看修改差异</button>
+          </div>
+        </div>
+      </div>
+    )}
     <div className="adjustment-toolbar">
       <button className="text-button" onClick={handleBackToFeedback}><ArrowLeft size={15} />返回反馈</button>
       <button className="button primary" onClick={() => navigate("project-version-confirmation")}>查看修改差异<ArrowRight size={16} /></button>

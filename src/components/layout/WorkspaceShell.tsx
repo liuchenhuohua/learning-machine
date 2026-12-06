@@ -10,20 +10,26 @@ import { HistoryWorkspace } from "../../features/history/HistoryWorkspace";
 import { ProjectAdjustmentWorkspace } from "../../features/project-adjustment/ProjectAdjustmentWorkspace";
 import { ProjectVersionConfirmation } from "../../features/project-adjustment/ProjectVersionConfirmation";
 import { desktopApi, humanizeError } from "../../lib/desktop";
-import { confirmLeaveUnsavedAdjustment } from "../../features/project-adjustment/unsavedAdjustment";
 
 const nav: { view: AppView; label: string; icon: typeof Home }[] = [
   { view: "overview", label: "项目概览", icon: Home }, { view: "project-document", label: "项目书", icon: BookOpenText }, { view: "feedback", label: "反馈", icon: MessageSquareText }, { view: "files", label: "资料与笔记", icon: FileStack }, { view: "history", label: "历史", icon: Clock3 }
 ];
 
 export function WorkspaceShell() {
-  const { project, view, navigate, closeProject, theme, setTheme } = useAppStore(); const [windowError, setWindowError] = useState(""); const [openingWindow, setOpeningWindow] = useState(false);
+  const { project, view, navigate, closeProject, theme, setTheme, projectAdjustment, requestLeaveAdjustment } = useAppStore(); const [windowError, setWindowError] = useState(""); const [openingWindow, setOpeningWindow] = useState(false);
+  const hasUnsavedAdjustment = view === "project-adjustment" && Boolean(projectAdjustment && projectAdjustment.draftProjectContent !== projectAdjustment.originalProjectContent);
   function navigateWithGuard(target: AppView) {
-    if (view === "project-adjustment" && target !== "project-version-confirmation" && !confirmLeaveUnsavedAdjustment()) return;
+    if (hasUnsavedAdjustment && target !== "project-version-confirmation") {
+      requestLeaveAdjustment(target);
+      return;
+    }
     navigate(target);
   }
   function closeProjectWithGuard() {
-    if (view === "project-adjustment" && !confirmLeaveUnsavedAdjustment()) return;
+    if (hasUnsavedAdjustment) {
+      requestLeaveAdjustment("close-project");
+      return;
+    }
     closeProject();
   }
   async function archive() { if (!project || !window.confirm("归档不会删除任何文件。确定要归档这个学习项目吗？")) return; if (!desktopApi.isNative()) return window.alert("项目已归档，所有文件保持不变。"); try { useAppStore.getState().openProject(await desktopApi.archiveProject(project.path)); } catch (cause) { window.alert(humanizeError(cause)); } }
