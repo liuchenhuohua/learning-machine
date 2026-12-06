@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { desktopApi } from "../../lib/desktop";
@@ -28,16 +28,10 @@ describe("FeedbackWorkspace", () => {
       modifiedAt: "1756425600000"
     });
     vi.spyOn(desktopApi, "gitCommit").mockResolvedValue(undefined);
-    vi.spyOn(desktopApi, "pickMarkdownTemplate").mockResolvedValue("C:/templates/review.md");
-    vi.spyOn(desktopApi, "importMarkdownTemplate").mockResolvedValue({
-      path: "materials/templates/review.md",
-      content: "# 学习反馈",
-      modifiedAt: "1756425600000"
-    });
     useAppStore.getState().navigate("feedback-editor");
     render(<FeedbackWorkspace editing />);
 
-    await user.click(screen.getByRole("button", { name: "插入完整复盘模板" }));
+    await user.click(screen.getByRole("button", { name: "插入复盘模板" }));
     await user.click(screen.getByRole("button", { name: "仅保存反馈" }));
 
     await waitFor(() => expect(useAppStore.getState().view).toBe("feedback"));
@@ -59,7 +53,8 @@ describe("FeedbackWorkspace", () => {
     const user = userEvent.setup();
     render(<FeedbackWorkspace editing />);
 
-    expect(screen.getByRole("textbox")).toHaveTextContent("");
+    const editor = within(screen.getByRole("region", { name: "Markdown 编辑器" })).getByRole("textbox");
+    expect(editor).toHaveTextContent("");
     expect(screen.queryByText("实际发生了什么")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "查看写作提示" }));
@@ -69,20 +64,35 @@ describe("FeedbackWorkspace", () => {
     expect(screen.getByText("下一步想改变什么")).toBeInTheDocument();
   });
 
-  it("imports a local Markdown template and reports its copied project path", async () => {
+  it("inserts the built-in feedback review template without opening a file picker", async () => {
     const user = userEvent.setup();
-    vi.spyOn(desktopApi, "pickMarkdownTemplate").mockResolvedValue("C:/templates/review.md");
-    vi.spyOn(desktopApi, "importMarkdownTemplate").mockResolvedValue({
-      path: "materials/templates/review.md",
-      content: "# 本地复盘模板\n\n## 实际发生了什么",
-      modifiedAt: "1759010000000"
-    });
+    const pickSpy = vi.spyOn(desktopApi, "pickMarkdownTemplate");
     render(<FeedbackWorkspace editing />);
 
-    await user.click(screen.getByRole("button", { name: "插入完整复盘模板" }));
+    await user.click(screen.getByRole("button", { name: "插入复盘模板" }));
 
-    expect(screen.getByRole("textbox")).toHaveTextContent("本地复盘模板");
-    expect(screen.getByText("模板已复制到 materials/templates/review.md")).toBeInTheDocument();
+    expect(pickSpy).not.toHaveBeenCalled();
+    const editor = within(screen.getByRole("region", { name: "Markdown 编辑器" })).getByRole("textbox");
+    expect(editor).toHaveTextContent("实际发生了什么");
+    expect(screen.getByText("已插入学习复盘模板")).toBeInTheDocument();
+  });
+
+  it("prepends optional feedback title when saving", async () => {
+    const user = userEvent.setup();
+    const createFeedback = vi.spyOn(desktopApi, "createFeedback").mockResolvedValue({
+      path: "feedback/2026-09-28-02.md",
+      content: "# 第三周复盘",
+      modifiedAt: "1759010000000"
+    });
+    vi.spyOn(desktopApi, "gitCommit").mockResolvedValue(undefined);
+    render(<FeedbackWorkspace editing />);
+
+    await user.type(screen.getByLabelText("反馈标题（可选）"), "第三周复盘");
+    await user.click(screen.getByRole("button", { name: "插入复盘模板" }));
+    await user.click(screen.getByRole("button", { name: "仅保存反馈" }));
+
+    await waitFor(() => expect(createFeedback).toHaveBeenCalled());
+    expect(createFeedback.mock.calls[0]?.[1]).toMatch(/^# 第三周复盘\n\n/);
   });
 
   it("saves feedback and opens a project adjustment draft", async () => {
@@ -95,26 +105,20 @@ describe("FeedbackWorkspace", () => {
     vi.spyOn(desktopApi, "gitCommit").mockRejectedValue(new Error("GIT_UNAVAILABLE"));
     vi.spyOn(desktopApi, "readDocument").mockResolvedValue({
       path: "project.md",
-      content: "# 当前项目书",
+      content: "# 当前学习计划",
       modifiedAt: "1759000000000"
-    });
-    vi.spyOn(desktopApi, "pickMarkdownTemplate").mockResolvedValue("C:/templates/review.md");
-    vi.spyOn(desktopApi, "importMarkdownTemplate").mockResolvedValue({
-      path: "materials/templates/review.md",
-      content: "# 学习反馈\n\n## 实际发生了什么",
-      modifiedAt: "1759010001000"
     });
     render(<FeedbackWorkspace editing />);
 
-    await user.click(screen.getByRole("button", { name: "插入完整复盘模板" }));
+    await user.click(screen.getByRole("button", { name: "插入复盘模板" }));
     await user.click(screen.getByRole("button", { name: "保存并去调整计划 →" }));
 
     await waitFor(() => expect(useAppStore.getState().view).toBe("project-adjustment"));
     expect(useAppStore.getState().projectAdjustment).toMatchObject({
       feedbackPath: "feedback/2026-09-28-01.md",
       feedbackTitle: "学习反馈",
-      originalProjectContent: "# 当前项目书",
-      draftProjectContent: "# 当前项目书",
+      originalProjectContent: "# 当前学习计划",
+      draftProjectContent: "# 当前学习计划",
       projectModifiedAt: "1759000000000",
       saveState: "editing"
     });
@@ -137,7 +141,7 @@ describe("FeedbackWorkspace", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<FeedbackWorkspace editing={false} />);
 
-    expect(await screen.findByText("这是本项目的反馈内容。")).toBeInTheDocument();
+    expect((await screen.findAllByText("这是本项目的反馈内容。")).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByRole("button", { name: "编辑" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "删除反馈" }));
 
@@ -177,7 +181,7 @@ describe("FeedbackWorkspace", () => {
     });
   });
 
-  it("keeps deletion available for a saved feedback file with empty content", async () => {
+  it("keeps deletion available for a saved feedback file with empty content and extracts fallback title", async () => {
     vi.spyOn(desktopApi, "listFeedback").mockResolvedValue([{
       path: "feedback/2026-09-28-01.md",
       createdAt: "1759010000000",
@@ -189,6 +193,7 @@ describe("FeedbackWorkspace", () => {
     render(<FeedbackWorkspace editing={false} />);
 
     expect(await screen.findByRole("button", { name: "删除反馈" })).toBeInTheDocument();
-    expect(screen.getAllByText("2026-09-28-01.md")).toHaveLength(2);
+    expect(screen.getAllByText("学习反馈").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("文件位置：feedback/2026-09-28-01.md")).toBeInTheDocument();
   });
 });

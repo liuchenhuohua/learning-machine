@@ -14,18 +14,27 @@ describe("ProjectDocument templates", () => {
     vi.spyOn(desktopApi, "readDocument").mockResolvedValue({ path: "project.md", content: "# 当前项目\n\n已有内容", modifiedAt: "1759010000000" });
   });
 
-  it("appends a local Markdown template and reports its copied project path", async () => {
+  it("inserts the built-in plan structure template and switches back to preview after saving", async () => {
     const user = userEvent.setup();
-    vi.spyOn(desktopApi, "pickMarkdownTemplate").mockResolvedValue("C:/templates/project.md");
-    vi.spyOn(desktopApi, "importMarkdownTemplate").mockResolvedValue({ path: "materials/templates/project.md", content: "## 当前阶段目标\n\n填写目标", modifiedAt: "1759010001000" });
+    const pickSpy = vi.spyOn(desktopApi, "pickMarkdownTemplate");
+    vi.spyOn(desktopApi, "writeDocument").mockResolvedValue({
+      path: "project.md",
+      content: "# 当前项目\n\n已有内容\n\n## 学习目标",
+      modifiedAt: "1759010002000"
+    });
+    vi.spyOn(desktopApi, "gitCommit").mockResolvedValue(undefined);
     render(<ProjectDocument />);
 
     await screen.findByText("已有内容");
-    await user.click(screen.getByRole("button", { name: "编辑项目书" }));
-    await user.click(screen.getByRole("button", { name: "插入模板" }));
+    await user.click(screen.getByRole("button", { name: "编辑学习计划" }));
+    await user.click(screen.getByRole("button", { name: "插入结构模板" }));
 
+    expect(pickSpy).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toHaveTextContent("已有内容");
-    expect(screen.getByRole("textbox")).toHaveTextContent("当前阶段目标");
-    expect(screen.getByText("模板已复制到 materials/templates/project.md")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveTextContent("学习目标");
+    expect(screen.getByText("已插入学习计划结构模板")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "保存" }));
+    expect(await screen.findByRole("button", { name: "编辑学习计划" })).toBeInTheDocument();
   });
 });

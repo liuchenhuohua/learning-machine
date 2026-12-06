@@ -87,7 +87,7 @@ describe("HistoryWorkspace", () => {
     vi.spyOn(desktopApi, "gitHistory").mockResolvedValue([]);
     render(<HistoryWorkspace showDiff={false} />);
 
-    expect(await screen.findByText("还没有项目书历史")).toBeInTheDocument();
+    expect(await screen.findByText("还没有学习计划历史")).toBeInTheDocument();
     expect(screen.queryByText("调整数学学习时间")).not.toBeInTheDocument();
   });
 });

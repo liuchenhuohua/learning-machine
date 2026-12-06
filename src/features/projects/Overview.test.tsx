@@ -28,28 +28,29 @@ describe("Overview", () => {
 
     render(<Overview />);
 
-    const reviewCard = await screen.findByRole("button", { name: /回顾当前项目书/ });
+    const reviewCard = await screen.findByRole("button", { name: /回顾当前学习计划/ });
     expect(screen.getByText("重新阅读当前计划与假设，确认它是否仍符合实际情况。")).toBeInTheDocument();
     expect(screen.queryByText("当前阶段目标")).not.toBeInTheDocument();
     expect(screen.queryByText("当前学习策略")).not.toBeInTheDocument();
     expect(screen.queryByText("下一步")).not.toBeInTheDocument();
     expect(screen.getByText("最近反馈")).toBeInTheDocument();
-    expect(screen.getByText("最近项目书变化")).toBeInTheDocument();
+    expect(screen.getByText("最近学习计划变化")).toBeInTheDocument();
     expect(screen.getByText("继续最近资料或笔记")).toBeInTheDocument();
     expect(screen.queryByText(/距离目标/)).not.toBeInTheDocument();
     await user.click(reviewCard);
     expect(useAppStore.getState().view).toBe("project-document");
   });
 
-  it("shows project-specific empty states without demo data", async () => {
-    vi.spyOn(desktopApi, "readDocument").mockResolvedValue({ path: "project.md", content: "# 空项目", modifiedAt: "1759000000000" });
+  it("shows starter guidance and project-specific empty states without demo data", async () => {
+    vi.spyOn(desktopApi, "readDocument").mockResolvedValue({ path: "project.md", content: "# 当前项目", modifiedAt: "1759000000000" });
     vi.spyOn(desktopApi, "listFeedback").mockResolvedValue([]);
     vi.spyOn(desktopApi, "listFiles").mockResolvedValue([]);
     vi.spyOn(desktopApi, "gitHistory").mockResolvedValue([]);
 
     render(<Overview />);
 
-    expect(await screen.findByRole("button", { name: /回顾当前项目书/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /第一步：填写你的学习计划/ })).toBeInTheDocument();
+    expect(screen.getByText("去填写学习计划")).toBeInTheDocument();
     expect(screen.queryByText("建立稳定、可验证的学习节奏")).not.toBeInTheDocument();
   });
 });

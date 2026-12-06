@@ -21,15 +21,15 @@ describe("Learning Machine workspace", () => {
     render(<App />);
     const sidebar = screen.getByRole("navigation", { name: "项目导航" }).parentElement!;
     await user.click(within(sidebar).getByRole("button", { name: "记录反馈" }));
-    expect(screen.getByRole("heading", { name: "新建学习反馈" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "记录学习反馈" })).toBeInTheDocument();
   });
 
   it("navigates to the project document from the desktop sidebar", async () => {
     const user = userEvent.setup();
     useAppStore.getState().openProject({ path: "demo", name: "2027 考研", createdAt: "2026-08-29T08:00:00+08:00", status: "active" });
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "项目书" }));
-    expect(screen.getByRole("heading", { name: "项目书" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "学习计划" }));
+    expect(screen.getByRole("heading", { name: "学习计划" })).toBeInTheDocument();
   });
 
   it("opens a separate project chooser without closing the current project", async () => {
@@ -86,5 +86,24 @@ describe("Learning Machine workspace", () => {
 
     await user.click(screen.getByRole("button", { name: "放弃修改并离开" }));
     expect(useAppStore.getState().view).toBe("overview");
+  });
+
+  it("switches recent projects directly in the current window via sidebar switcher", async () => {
+    const user = userEvent.setup();
+    const first = { path: "D:/learning/a", name: "项目 A", createdAt: "2026-08-29", status: "active" as const };
+    const second = { path: "D:/learning/b", name: "项目 B", createdAt: "2026-08-30", status: "active" as const };
+    useAppStore.getState().openProject(first);
+    useAppStore.getState().openProject(second);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /项目 B/ }));
+    await user.click(screen.getByRole("menuitem", { name: /项目 A/ }));
+
+    expect(useAppStore.getState().project?.path).toBe(first.path);
+
+    await user.click(screen.getByRole("button", { name: /项目 A/ }));
+    await user.click(screen.getByRole("menuitem", { name: "新建或打开其他项目…" }));
+    expect(useAppStore.getState().project).toBeNull();
+    expect(useAppStore.getState().view).toBe("launcher");
   });
 });

@@ -30,10 +30,10 @@ describe("ProjectAdjustmentWorkspace", () => {
     expect(screen.getByText("现实中需要减少新内容。")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "本次反馈（只读）" })).toBeInTheDocument();
     expect(screen.getByRole("textbox")).toHaveTextContent("当前阶段目标");
-    expect(screen.getByText("反馈是现实证据，项目书是当前假设；由你决定修改哪些部分。")).toBeInTheDocument();
+    expect(screen.getByText("反馈是现实证据，学习计划是当前假设；由你决定修改哪些部分。")).toBeInTheDocument();
     expect(screen.queryByText("偏差原因")).not.toBeInTheDocument();
     expect(screen.queryByText("自动建议")).not.toBeInTheDocument();
-    const editablePane = screen.getByRole("region", { name: "当前项目书（可编辑）" });
+    const editablePane = screen.getByRole("region", { name: "当前学习计划（可编辑）" });
     expect(editablePane.querySelector(".adjustment-pane-body")).toHaveClass("editor-scroll-host");
   });
 
@@ -84,7 +84,7 @@ describe("ProjectAdjustmentWorkspace", () => {
     useAppStore.getState().clearProjectAdjustment();
     render(<ProjectAdjustmentWorkspace />);
 
-    expect(screen.getByText("没有可继续的项目书调整")).toBeInTheDocument();
+    expect(screen.getByText("没有可继续的学习计划调整")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "返回反馈列表" }));
     expect(useAppStore.getState().view).toBe("feedback");
   });

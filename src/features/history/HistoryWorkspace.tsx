@@ -54,25 +54,25 @@ export function HistoryWorkspace({ showDiff: _showDiff }: { showDiff: boolean })
   }, [project?.path, native, selectedCommit?.hash]);
 
   return <div className="history-workspace">
-    <header className="history-header"><div><p className="eyebrow">版本历史</p><h1>项目书历史</h1><p>选择一个版本，查看项目书具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>Git 版本记录已启用</span></header>
+    <header className="history-header"><div><p className="eyebrow">版本历史</p><h1>学习计划历史</h1><p>选择一个版本，查看学习计划具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>Git 版本记录已启用</span></header>
     {error && <div className="error-banner history-error">{error}</div>}
     <div className="history-browser project-only">
-      <aside className="commit-pane" aria-label="项目书版本">
-        <div className="pane-title"><strong>项目书版本</strong><span>{commits.length} 次</span></div>
-        {loading ? <div className="pane-loading">正在读取历史…</div> : commits.length === 0 ? <div className="history-empty"><Sparkles size={25}/><strong>还没有项目书历史</strong><span>保存项目书后会显示在这里。</span></div> : commits.map(commit => {
+      <aside className="commit-pane" aria-label="学习计划版本">
+        <div className="pane-title"><strong>学习计划版本</strong><span>{commits.length} 次</span></div>
+        {loading ? <div className="pane-loading">正在读取历史…</div> : commits.length === 0 ? <div className="history-empty"><Sparkles size={25}/><strong>还没有学习计划历史</strong><span>保存学习计划后会显示在这里。</span></div> : commits.map(commit => {
           const Icon = commit.kind === "project" ? GitCompareArrows : Sparkles;
-          return <button key={commit.hash} className={commit.hash === selectedCommit?.hash ? "commit-item selected" : "commit-item"} onClick={() => setSelectedCommit(commit)}><Icon size={16}/><div><strong>{cleanMessage(commit.message)}</strong><span>{formatDate(commit.timestamp)} · {commit.hash.slice(0, 8)}</span></div><em>{commit.relatedFeedbackPath ? "关联反馈" : commit.kind === "project" ? "项目书" : "初始版本"}</em></button>;
+          return <button key={commit.hash} className={commit.hash === selectedCommit?.hash ? "commit-item selected" : "commit-item"} onClick={() => setSelectedCommit(commit)}><Icon size={16}/><div><strong>{cleanMessage(commit.message)}</strong><span>{formatDate(commit.timestamp)} · {commit.hash.slice(0, 8)}</span></div><em>{commit.relatedFeedbackPath ? "关联反馈" : commit.kind === "project" ? "学习计划" : "初始版本"}</em></button>;
         })}
       </aside>
       <main className="history-version-detail">{selectedCommit ? <>
         <section className="history-reason" aria-label="修改原因"><header><div><span>修改依据</span><h2>为什么改</h2></div>{feedbackReason.path && <code>{feedbackReason.path}</code>}</header><div className="history-reason-body">
           {feedbackReason.status === "loading" && <div className="pane-loading">正在读取关联反馈…</div>}
           {feedbackReason.status === "ready" && <MarkdownEditor value={feedbackReason.content} onChange={() => undefined} preview />}
-          {feedbackReason.status === "none" && <div className="history-reason-empty"><strong>未关联反馈</strong><span>这是旧版本或普通项目书提交，仍可查看下方差异。</span></div>}
-          {feedbackReason.status === "missing" && <div className="history-reason-empty"><strong>关联反馈文件不可用</strong><span>文件可能已被移动或删除，下方项目书差异仍然保留。</span></div>}
+          {feedbackReason.status === "none" && <div className="history-reason-empty"><strong>未关联反馈</strong><span>这是旧版本或普通学习计划提交，仍可查看下方差异。</span></div>}
+          {feedbackReason.status === "missing" && <div className="history-reason-empty"><strong>关联反馈文件不可用</strong><span>文件可能已被移动或删除，下方学习计划差异仍然保留。</span></div>}
         </div></section>
-        <section className="history-change" aria-label="项目书修改"><header><span>变更详情</span><h2>改了什么</h2></header><div className="history-change-body"><DiffViewer key={selectedCommit.hash} file={projectDocument} raw={rawDiff}/></div></section>
-      </> : <div className="history-empty"><GitCompareArrows size={30}/><strong>选择一个项目书版本</strong><span>修改原因和差异将在这里显示。</span></div>}</main>
+        <section className="history-change" aria-label="学习计划修改"><header><span>变更详情</span><h2>改了什么</h2></header><div className="history-change-body"><DiffViewer key={selectedCommit.hash} file={projectDocument} raw={rawDiff}/></div></section>
+      </> : <div className="history-empty"><GitCompareArrows size={30}/><strong>选择一个学习计划版本</strong><span>修改原因和差异将在这里显示。</span></div>}</main>
     </div>
   </div>;
 }

@@ -14,8 +14,8 @@ export function ProjectAdjustmentWorkspace() {
   if (!draft) {
     return <div className="page adjustment-missing">
       <FileWarning size={34} />
-      <h1>没有可继续的项目书调整</h1>
-      <p>调整草稿可能已经被清理。反馈和项目书文件没有受到影响。</p>
+      <h1>没有可继续的学习计划调整</h1>
+      <p>调整草稿可能已经被清理。反馈和学习计划文件没有受到影响。</p>
       <button className="button primary" onClick={() => navigate("feedback")}>返回反馈列表</button>
     </div>;
   }
@@ -33,7 +33,7 @@ export function ProjectAdjustmentWorkspace() {
       <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unsaved-adjustment-title">
         <div className="modal-card">
           <h2 id="unsaved-adjustment-title">当前修改尚未保存</h2>
-          <p>你对项目书的修改尚未保存。建议先点击“查看修改差异”并保存，或确认放弃修改后再离开。</p>
+          <p>你对学习计划的修改尚未保存。建议先点击“查看修改差异”并保存，或确认放弃修改后再离开。</p>
           <div className="modal-actions">
             <button className="button danger" onClick={confirmLeaveAdjustment}>放弃修改并离开</button>
             <button className="button secondary" onClick={cancelLeaveAdjustment}>继续编辑</button>
@@ -47,9 +47,9 @@ export function ProjectAdjustmentWorkspace() {
       <button className="button primary" onClick={() => navigate("project-version-confirmation")}>查看修改差异<ArrowRight size={16} /></button>
     </div>
     <header className="adjustment-intro">
-      <p className="eyebrow">反馈 → 项目书</p>
-      <h1>根据反馈调整项目书</h1>
-      <p>反馈是现实证据，项目书是当前假设；由你决定修改哪些部分。</p>
+      <p className="eyebrow">反馈 → 学习计划</p>
+      <h1>根据反馈调整学习计划</h1>
+      <p>反馈是现实证据，学习计划是当前假设；由你决定修改哪些部分。</p>
     </header>
     <div className="adjustment-columns">
       <section className="adjustment-pane feedback-evidence" aria-label="本次反馈（只读）">
@@ -59,10 +59,10 @@ export function ProjectAdjustmentWorkspace() {
         </div>
         <div className="adjustment-pane-body"><MarkdownEditor value={draft.feedbackContent} onChange={() => undefined} preview /></div>
       </section>
-      <section className="adjustment-pane project-hypothesis" aria-label="当前项目书（可编辑）">
+      <section className="adjustment-pane project-hypothesis" aria-label="当前学习计划（可编辑）">
         <div className="adjustment-pane-header">
           <NotebookPen size={17} />
-          <div><span>当前项目书 · 可编辑</span><h2>项目书</h2><small>改动暂存在本窗口，确认后才会写入文件</small></div>
+          <div><span>当前学习计划 · 可编辑</span><h2>学习计划</h2><small>改动暂存在本窗口，确认后才会写入文件</small></div>
         </div>
         <div className="adjustment-pane-body editor-scroll-host"><MarkdownEditor value={draft.draftProjectContent} onChange={draftProjectContent => updateProjectAdjustment({ draftProjectContent })} preview={false} scrollPastEnd /></div>
       </section>

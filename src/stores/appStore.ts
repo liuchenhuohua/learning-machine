@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import type { AppView, LearningProject, ProjectAdjustmentDraft } from "../types/domain";
 
 type ThemeMode = "light" | "dark" | "system";
+export type PendingLeaveTarget = AppView | "close-project" | { type: "switch-project"; project: LearningProject };
 
 type AppState = {
   view: AppView;
@@ -10,7 +11,7 @@ type AppState = {
   theme: ThemeMode;
   selectedPath: string | null;
   projectAdjustment: ProjectAdjustmentDraft | null;
-  pendingLeaveTarget: AppView | "close-project" | null;
+  pendingLeaveTarget: PendingLeaveTarget | null;
   recentProjects: LearningProject[];
   navigate: (view: AppView) => void;
   openProject: (project: LearningProject) => void;
@@ -20,7 +21,7 @@ type AppState = {
   startProjectAdjustment: (draft: ProjectAdjustmentDraft) => void;
   updateProjectAdjustment: (patch: Partial<ProjectAdjustmentDraft>) => void;
   clearProjectAdjustment: () => void;
-  requestLeaveAdjustment: (target: AppView | "close-project") => void;
+  requestLeaveAdjustment: (target: PendingLeaveTarget) => void;
   cancelLeaveAdjustment: () => void;
   confirmLeaveAdjustment: () => void;
   reset: () => void;
@@ -32,7 +33,7 @@ const initialState = {
   theme: "light" as const,
   selectedPath: null,
   projectAdjustment: null,
-  pendingLeaveTarget: null as AppView | "close-project" | null,
+  pendingLeaveTarget: null as PendingLeaveTarget | null,
   recentProjects: [] as LearningProject[]
 };
 
@@ -49,13 +50,25 @@ export const useAppStore = create<AppState>()(persist((set) => ({
   requestLeaveAdjustment: (pendingLeaveTarget) => set({ pendingLeaveTarget }),
   cancelLeaveAdjustment: () => set({ pendingLeaveTarget: null }),
   confirmLeaveAdjustment: () => set((state) => {
-    if (state.pendingLeaveTarget === "close-project") {
+    const target = state.pendingLeaveTarget;
+    if (target === "close-project") {
       return { project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null };
+    }
+    if (target && typeof target === "object" && target.type === "switch-project") {
+      const nextProject = target.project;
+      return {
+        project: nextProject,
+        view: "overview",
+        selectedPath: null,
+        projectAdjustment: null,
+        pendingLeaveTarget: null,
+        recentProjects: [nextProject, ...state.recentProjects.filter(item => item.path !== nextProject.path)].slice(0, 8)
+      };
     }
     return {
       projectAdjustment: null,
       pendingLeaveTarget: null,
-      view: state.pendingLeaveTarget ?? "feedback"
+      view: typeof target === "string" ? target : "feedback"
     };
   }),
   reset: () => set(initialState)
