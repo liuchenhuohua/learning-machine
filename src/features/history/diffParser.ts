@@ -52,8 +52,6 @@ export function parseUnifiedDiff(raw: string): ParsedDiff {
       current.lines.push({ kind: "context", oldNumber, newNumber, content: line.slice(1) });
       oldNumber += 1;
       newNumber += 1;
-    } else if (line.startsWith("\\")) {
-      current.lines.push({ kind: "meta", oldNumber: null, newNumber: null, content: line });
     }
   }
 

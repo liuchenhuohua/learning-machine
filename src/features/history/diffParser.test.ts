@@ -48,4 +48,19 @@ new file mode 100644
   it("returns no hunks for an empty textual diff", () => {
     expect(parseUnifiedDiff("")).toEqual({ hunks: [], additions: 0, deletions: 0, raw: "" });
   });
+
+  it("ignores git no-newline meta lines", () => {
+    const parsed = parseUnifiedDiff(`@@ -1,2 +1,2 @@
+ # 2026
+-旧行
+\\ No newline at end of file
++新行
+\\ No newline at end of file`);
+
+    expect(parsed.hunks[0].lines).toEqual([
+      { kind: "context", oldNumber: 1, newNumber: 1, content: "# 2026" },
+      { kind: "deletion", oldNumber: 2, newNumber: null, content: "旧行" },
+      { kind: "addition", oldNumber: null, newNumber: 2, content: "新行" }
+    ]);
+  });
 });
