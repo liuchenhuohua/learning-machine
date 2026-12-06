@@ -7,7 +7,7 @@ import type { LearningProject } from "../../types/domain";
 const demoProject = { path: "demo", name: "2027 考研", description: "应用心理 · 学习反馈实验", createdAt: "2026-08-20T20:00:00+08:00", status: "active" as const, targetDate: "2027-12-20" };
 
 export function Launcher() {
-  const { navigate, openProject, recentProjects } = useAppStore();
+  const { navigate, openProject, removeRecentProject, recentProjects } = useAppStore();
   const [error, setError] = useState("");
   const visibleProjects = desktopApi.isNative()
     ? recentProjects
@@ -27,7 +27,15 @@ export function Launcher() {
       setError(message);
     }
   }
-  async function openRecent(project: LearningProject) { if (!desktopApi.isNative() || project.path === "demo") return openProject(project); try { openProject(await desktopApi.openProject(project.path)); } catch (cause) { setError(`找不到项目文件夹。${humanizeError(cause)}`); } }
+  async function openRecent(project: LearningProject) {
+    if (!desktopApi.isNative() || project.path === "demo") return openProject(project);
+    try {
+      openProject(await desktopApi.openProject(project.path));
+    } catch (cause) {
+      removeRecentProject(project.path);
+      setError(`找不到项目文件夹，已从最近列表移除。${humanizeError(cause)}`);
+    }
+  }
 
   return <main className="launcher">
     <header className="launcher-brand"><div className="brand-mark"><Sparkles size={18} /></div><span>学习机</span></header>

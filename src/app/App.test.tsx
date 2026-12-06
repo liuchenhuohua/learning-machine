@@ -32,23 +32,11 @@ describe("Learning Machine workspace", () => {
     expect(screen.getByRole("heading", { name: "学习计划" })).toBeInTheDocument();
   });
 
-  it("opens a separate project chooser without closing the current project", async () => {
-    const user = userEvent.setup();
-    const api = desktopApi as typeof desktopApi & { openProjectWindow: () => Promise<void> };
-    let finishOpening!: () => void;
-    const openProjectWindow = vi.fn(() => new Promise<void>(resolve => { finishOpening = resolve; }));
-    api.openProjectWindow = openProjectWindow;
-    vi.spyOn(desktopApi, "isNative").mockReturnValue(true);
+  it("does not render the removed open-in-new-window button in the sidebar", () => {
     useAppStore.getState().openProject({ path: "current", name: "当前项目", createdAt: "2026-08-30", status: "active" });
     render(<App />);
 
-    const openButton = screen.getByRole("button", { name: "在新窗口打开项目" });
-    await user.click(openButton);
-
-    expect(openProjectWindow).toHaveBeenCalledOnce();
-    expect(openButton).toBeDisabled();
-    expect(useAppStore.getState().project?.name).toBe("当前项目");
-    finishOpening();
+    expect(screen.queryByRole("button", { name: "在新窗口打开项目" })).not.toBeInTheDocument();
   });
 
   it("defaults to light theme, toggles to dark, and hides unimplemented topbar placeholders", async () => {
@@ -123,5 +111,18 @@ describe("Learning Machine workspace", () => {
 
     render(<App />);
     expect(await screen.findByRole("heading", { name: "最近项目A" })).toBeInTheDocument();
+  });
+
+  it("prunes missing recent projects during launch auto-open", async () => {
+    vi.spyOn(desktopApi, "isNative").mockReturnValue(true);
+    const missing = { path: "D:/learning/missing", name: "已删除项目", createdAt: "2026-09-01", status: "active" as const };
+    vi.spyOn(desktopApi, "openProject").mockRejectedValue(new Error("PROJECT_NOT_FOUND"));
+    useAppStore.setState({ project: null, view: "launcher", hasAutoOpened: false, recentProjects: [missing] });
+
+    render(<App />);
+
+    await screen.findByRole("heading", { name: "选择一个学习项目" });
+    expect(useAppStore.getState().recentProjects).toEqual([]);
+    expect(screen.queryByText("已删除项目")).not.toBeInTheDocument();
   });
 });

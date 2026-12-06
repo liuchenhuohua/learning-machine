@@ -17,6 +17,7 @@ type AppState = {
   navigate: (view: AppView) => void;
   openProject: (project: LearningProject) => void;
   closeProject: () => void;
+  removeRecentProject: (path: string) => void;
   markAutoOpened: () => void;
   setTheme: (theme: ThemeMode) => void;
   selectPath: (path: string | null) => void;
@@ -45,6 +46,7 @@ export const useAppStore = create<AppState>()(persist((set) => ({
   navigate: (view) => set({ view, pendingLeaveTarget: null }),
   openProject: (project) => set((state) => ({ project, view: "overview", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, hasAutoOpened: true, recentProjects: [project, ...state.recentProjects.filter(item => item.path !== project.path)].slice(0, 8) })),
   closeProject: () => set({ project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, hasAutoOpened: true }),
+  removeRecentProject: (path) => set((state) => ({ recentProjects: state.recentProjects.filter(item => item.path !== path) })),
   markAutoOpened: () => set({ hasAutoOpened: true }),
   setTheme: (theme) => set({ theme }),
   selectPath: (selectedPath) => set({ selectedPath }),

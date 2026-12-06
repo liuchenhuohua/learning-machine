@@ -6,22 +6,39 @@ import { desktopApi } from "../lib/desktop";
 import { useAppStore } from "../stores/appStore";
 
 export function App() {
-  const { project, view, theme, recentProjects, hasAutoOpened, openProject, markAutoOpened } = useAppStore();
+  const { project, view, theme, openProject, removeRecentProject, markAutoOpened } = useAppStore();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
   }, [theme]);
 
   useEffect(() => {
-    if (hasAutoOpened || project || view !== "launcher" || recentProjects.length === 0) return;
+    const state = useAppStore.getState();
+    if (state.hasAutoOpened || project || view !== "launcher" || state.recentProjects.length === 0) return;
     markAutoOpened();
-    const latest = recentProjects[0];
-    if (!desktopApi.isNative() || latest.path === "demo") {
-      openProject(latest);
+    const candidates = state.recentProjects;
+
+    if (!desktopApi.isNative()) {
+      openProject(candidates[0]);
       return;
     }
-    desktopApi.openProject(latest.path).then(openProject).catch(() => undefined);
-  }, [hasAutoOpened, project, view, recentProjects, openProject, markAutoOpened]);
+
+    let cancelled = false;
+    (async () => {
+      for (const candidate of candidates) {
+        if (cancelled) return;
+        try {
+          const validProject = await desktopApi.openProject(candidate.path);
+          if (!cancelled) openProject(validProject);
+          return;
+        } catch {
+          removeRecentProject(candidate.path);
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [project, view, openProject, removeRecentProject, markAutoOpened]);
 
   if (!project && view === "create-project") return <CreateProject />;
   if (!project) return <Launcher />;
