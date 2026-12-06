@@ -181,7 +181,7 @@ describe("FeedbackWorkspace", () => {
     });
   });
 
-  it("keeps deletion available for a saved feedback file with empty content and extracts fallback title", async () => {
+  it("keeps deletion available for a saved feedback file with empty content and hides file paths", async () => {
     vi.spyOn(desktopApi, "listFeedback").mockResolvedValue([{
       path: "feedback/2026-09-28-01.md",
       createdAt: "1759010000000",
@@ -194,6 +194,7 @@ describe("FeedbackWorkspace", () => {
 
     expect(await screen.findByRole("button", { name: "删除反馈" })).toBeInTheDocument();
     expect(screen.getAllByText("学习反馈").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("文件位置：feedback/2026-09-28-01.md")).toBeInTheDocument();
+    expect(screen.queryByText(/文件位置：/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/feedback\/2026-09-28-01\.md/)).not.toBeInTheDocument();
   });
 });

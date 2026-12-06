@@ -54,7 +54,7 @@ export function HistoryWorkspace({ showDiff: _showDiff }: { showDiff: boolean })
   }, [project?.path, native, selectedCommit?.hash]);
 
   return <div className="history-workspace">
-    <header className="history-header"><div><p className="eyebrow">版本历史</p><h1>学习计划历史</h1><p>选择一个版本，查看学习计划具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>Git 版本记录已启用</span></header>
+    <header className="history-header"><div><p className="eyebrow">版本历史</p><h1>学习计划历史</h1><p>选择一个版本，查看学习计划具体改变了什么。</p></div><span className="git-state"><GitCommitHorizontal size={16}/>版本记录已启用</span></header>
     {error && <div className="error-banner history-error">{error}</div>}
     <div className="history-browser project-only">
       <aside className="commit-pane" aria-label="学习计划版本">
@@ -77,5 +77,13 @@ export function HistoryWorkspace({ showDiff: _showDiff }: { showDiff: boolean })
   </div>;
 }
 
-function cleanMessage(message: string) { return message.replace(/^[^:]+:\s*/, ""); }
+function cleanMessage(message: string) {
+  const normalized = message.replace(/^[^:]+:\s*/, "").trim();
+  const translated: Record<string, string> = {
+    "initialize learning project": "初始化学习项目",
+    "update project document": "更新学习计划",
+    "initial project document": "创建初始学习计划"
+  };
+  return translated[normalized.toLowerCase()] ?? normalized;
+}
 function formatDate(value: string) { const date = new Date(value); return Number.isNaN(date.getTime()) ? "时间未知" : date.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); }

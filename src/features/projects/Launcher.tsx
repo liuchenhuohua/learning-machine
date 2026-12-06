@@ -9,7 +9,9 @@ const demoProject = { path: "demo", name: "2027 考研", description: "应用心
 export function Launcher() {
   const { navigate, openProject, recentProjects } = useAppStore();
   const [error, setError] = useState("");
-  const visibleProjects = recentProjects.length ? recentProjects : [demoProject];
+  const visibleProjects = desktopApi.isNative()
+    ? recentProjects
+    : (recentProjects.length ? recentProjects : [demoProject]);
 
   async function openExisting() {
     if (!desktopApi.isNative()) return openProject(demoProject);
@@ -28,7 +30,7 @@ export function Launcher() {
   async function openRecent(project: LearningProject) { if (!desktopApi.isNative() || project.path === "demo") return openProject(project); try { openProject(await desktopApi.openProject(project.path)); } catch (cause) { setError(`找不到项目文件夹。${humanizeError(cause)}`); } }
 
   return <main className="launcher">
-    <header className="launcher-brand"><div className="brand-mark"><Sparkles size={18} /></div><span>Learning Machine</span><small>学习机</small></header>
+    <header className="launcher-brand"><div className="brand-mark"><Sparkles size={18} /></div><span>学习机</span></header>
     <section className="launcher-hero">
       <p className="eyebrow">本地优先学习工作台</p>
       <h1>选择一个学习项目</h1>
@@ -39,12 +41,14 @@ export function Launcher() {
       </div>
       {error && <div className="error-banner">{error}</div>}
     </section>
-    <section className="recent-section">
-      <div className="section-heading"><div><span className="eyebrow">最近打开</span><h2>最近项目</h2></div><span className="muted">{visibleProjects.filter(p => p.status === "active").length} 个活跃项目</span></div>
-      {visibleProjects.map(project => <button key={project.path} className="project-card" onClick={() => openRecent(project)}>
-        <div className="project-monogram">{project.name.slice(-1)}</div><div className="project-card-copy"><strong>{project.name}</strong><span>{project.description || "本地学习项目"} · 最近打开</span></div><span className="status-dot">{project.status === "active" ? "活跃" : "已归档"}</span><ArrowRight size={18} />
-      </button>)}
-    </section>
-    <footer className="launcher-footer"><span>文件属于你，学习过程也属于你。</span><span>v0.1 · Local first</span></footer>
+    {visibleProjects.length > 0 && (
+      <section className="recent-section">
+        <div className="section-heading"><div><span className="eyebrow">最近打开</span><h2>最近项目</h2></div><span className="muted">{visibleProjects.filter(p => p.status === "active").length} 个活跃项目</span></div>
+        {visibleProjects.map(project => <button key={project.path} className="project-card" onClick={() => openRecent(project)}>
+          <div className="project-monogram">{project.name.slice(-1)}</div><div className="project-card-copy"><strong>{project.name}</strong><span>{project.description || "本地学习项目"} · 最近打开</span></div><span className="status-dot">{project.status === "active" ? "活跃" : "已归档"}</span><ArrowRight size={18} />
+        </button>)}
+      </section>
+    )}
+    <footer className="launcher-footer"><span>文件属于你，学习过程也属于你。</span><span>v2.0 · 本地优先</span></footer>
   </main>;
 }

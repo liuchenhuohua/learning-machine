@@ -49,7 +49,9 @@ describe("Overview", () => {
 
     render(<Overview />);
 
-    expect(await screen.findByRole("button", { name: /第一步：填写你的学习计划/ })).toBeInTheDocument();
+    const starterCard = await screen.findByRole("button", { name: /第一步：填写你的学习计划/ });
+    expect(starterCard).toHaveClass("starter");
+    expect(screen.getByText("新手首步引导")).toBeInTheDocument();
     expect(screen.getByText("去填写学习计划")).toBeInTheDocument();
     expect(screen.queryByText("建立稳定、可验证的学习节奏")).not.toBeInTheDocument();
   });

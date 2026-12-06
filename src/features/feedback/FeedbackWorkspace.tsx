@@ -219,15 +219,14 @@ export function FeedbackWorkspace({ editing }: { editing: boolean }) {
         {native && documents.length === 0 && <div className="feedback-empty"><FileText size={28}/><strong>暂无反馈</strong><span>点击“记录反馈”记录第一次复盘。</span></div>}
         {native ? documents.map(item => {
           const summary = summaries[item.path] ?? summarizeFeedback(item, "");
-          return <button key={item.path} className={item.path === selectedFeedback?.path ? "feedback-item selected" : "feedback-item"} onClick={() => openFeedback(item)}><FileText size={18}/><div><span>{formatFeedbackDate(item.createdAt)}</span><strong>{summary.title}</strong><p>{summary.excerpt}</p></div>{item.requestsAdjustment && <em>需调整</em>}</button>;
-        }) : samples.map((item, index) => <button key={item.date} className={index === 0 ? "feedback-item selected" : "feedback-item"}><FileText size={18}/><div><span>{item.date}</span><strong>{item.title}</strong><p>{item.excerpt}</p></div>{item.adjust && <em>需调整</em>}</button>)}
+          return <button key={item.path} className={item.path === selectedFeedback?.path ? "feedback-item selected" : "feedback-item"} onClick={() => openFeedback(item)}><FileText size={18}/><div><span>{formatFeedbackDate(item.createdAt)}</span><strong>{summary.title}</strong></div>{item.requestsAdjustment && <em>需调整</em>}</button>;
+        }) : samples.map((item, index) => <button key={item.date} className={index === 0 ? "feedback-item selected" : "feedback-item"}><FileText size={18}/><div><span>{item.date}</span><strong>{item.title}</strong></div>{item.adjust && <em>需调整</em>}</button>)}
       </div>
       <article className="feedback-detail">
         {native ? selectedFeedback ? <>
           <div className="detail-actions"><div><span>{formatFeedbackDate(selectedFeedback.createdAt)}</span><strong>{selectedTitle}</strong></div><div className="button-group"><button className="button primary" onClick={adjustFromSelectedFeedback}><ArrowRight size={15}/>根据此反馈调整计划</button><button className="button danger" onClick={deleteFeedback}><Trash2 size={15}/>删除反馈</button></div></div>
           <MarkdownEditor value={selectedDocument} onChange={() => undefined} preview />
           {selectedFeedback.requestsAdjustment && <div className="adjust-callout"><span>这份反馈建议修改当前学习计划</span><button onClick={() => navigate("project-document")}>打开学习计划 <ArrowRight size={14}/></button></div>}
-          <footer className="feedback-detail-path">文件位置：{selectedFeedback.path}</footer>
         </> : <div className="feedback-detail-empty"><FileText size={32}/><strong>还没有反馈</strong><span>记录反馈后会在这里以只读方式预览。</span></div> : <DemoFeedback navigate={navigate}/>} 
       </article>
     </div>

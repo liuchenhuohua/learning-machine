@@ -13,9 +13,11 @@ type AppState = {
   projectAdjustment: ProjectAdjustmentDraft | null;
   pendingLeaveTarget: PendingLeaveTarget | null;
   recentProjects: LearningProject[];
+  hasAutoOpened: boolean;
   navigate: (view: AppView) => void;
   openProject: (project: LearningProject) => void;
   closeProject: () => void;
+  markAutoOpened: () => void;
   setTheme: (theme: ThemeMode) => void;
   selectPath: (path: string | null) => void;
   startProjectAdjustment: (draft: ProjectAdjustmentDraft) => void;
@@ -34,14 +36,16 @@ const initialState = {
   selectedPath: null,
   projectAdjustment: null,
   pendingLeaveTarget: null as PendingLeaveTarget | null,
-  recentProjects: [] as LearningProject[]
+  recentProjects: [] as LearningProject[],
+  hasAutoOpened: false
 };
 
 export const useAppStore = create<AppState>()(persist((set) => ({
   ...initialState,
   navigate: (view) => set({ view, pendingLeaveTarget: null }),
-  openProject: (project) => set((state) => ({ project, view: "overview", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, recentProjects: [project, ...state.recentProjects.filter(item => item.path !== project.path)].slice(0, 8) })),
-  closeProject: () => set({ project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null }),
+  openProject: (project) => set((state) => ({ project, view: "overview", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, hasAutoOpened: true, recentProjects: [project, ...state.recentProjects.filter(item => item.path !== project.path)].slice(0, 8) })),
+  closeProject: () => set({ project: null, view: "launcher", selectedPath: null, projectAdjustment: null, pendingLeaveTarget: null, hasAutoOpened: true }),
+  markAutoOpened: () => set({ hasAutoOpened: true }),
   setTheme: (theme) => set({ theme }),
   selectPath: (selectedPath) => set({ selectedPath }),
   startProjectAdjustment: (projectAdjustment) => set({ projectAdjustment, view: "project-adjustment", pendingLeaveTarget: null }),

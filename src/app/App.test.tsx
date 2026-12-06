@@ -106,4 +106,22 @@ describe("Learning Machine workspace", () => {
     expect(useAppStore.getState().project).toBeNull();
     expect(useAppStore.getState().view).toBe("launcher");
   });
+
+  it("hides recent projects on first launch in native mode and auto-opens the latest project on relaunch", async () => {
+    vi.spyOn(desktopApi, "isNative").mockReturnValue(true);
+    const firstRender = render(<App />);
+    expect(screen.queryByRole("heading", { name: "最近项目" })).not.toBeInTheDocument();
+    firstRender.unmount();
+
+    const latest = { path: "D:/learning/latest", name: "最近项目A", createdAt: "2026-09-01", status: "active" as const };
+    vi.spyOn(desktopApi, "openProject").mockResolvedValue(latest);
+    vi.spyOn(desktopApi, "listFeedback").mockResolvedValue([]);
+    vi.spyOn(desktopApi, "listFiles").mockResolvedValue([]);
+    vi.spyOn(desktopApi, "gitHistory").mockResolvedValue([]);
+    vi.spyOn(desktopApi, "readDocument").mockResolvedValue({ path: "project.md", content: "# 最近项目A", modifiedAt: "1" });
+    useAppStore.setState({ project: null, view: "launcher", hasAutoOpened: false, recentProjects: [latest] });
+
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "最近项目A" })).toBeInTheDocument();
+  });
 });

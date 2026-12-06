@@ -59,3 +59,8 @@
 .feedback-title-field span{font-size:12px;font-weight:600;color:var(--muted)}
 .feedback-title-field input{height:38px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);padding:0 12px}
 .feedback-detail-path{margin-top:24px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.overview-project-review.starter{background:var(--accent-soft);border:2px solid var(--accent);box-shadow:var(--shadow)}
+.overview-project-review.starter .file-icon{background:var(--accent);color:#fff}
+.starter-badge{display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;font-weight:700}
+.overview-project-review .starter-cta{background:var(--accent);color:#fff;padding:9px 15px;border-radius:8px;font-size:12px;font-weight:600}
+:root[data-theme="dark"] .overview-project-review.starter .file-icon,:root[data-theme="dark"] .starter-badge,:root[data-theme="dark"] .overview-project-review .starter-cta{color:#0f201b}

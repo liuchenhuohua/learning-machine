@@ -33,6 +33,8 @@ describe("HistoryWorkspace", () => {
     render(<HistoryWorkspace showDiff={false} />);
 
     expect(await screen.findByText(/新项目书/)).toBeInTheDocument();
+    expect(screen.getByText("更新学习计划")).toBeInTheDocument();
+    expect(screen.getAllByText("学习计划").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(/add learning feedback/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("修改的文件")).not.toBeInTheDocument();
     expect(screen.getByText("未关联反馈")).toBeInTheDocument();
