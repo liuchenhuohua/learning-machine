@@ -59,7 +59,12 @@ export function Overview() {
     navigate("markdown-editor");
   };
   return <div className="page overview-page">
-    <div className="page-intro"><div><p className="eyebrow">项目总览</p><h1>{project.name}</h1><p>{project.description || "一个持续校准目标与现实的学习项目"}</p></div><button className="button primary" onClick={() => navigate("feedback-editor")}><MessageSquareText size={17}/>记录反馈</button></div>
+    <div className="overview-hero">
+      <div>
+        <h1>{project.name}</h1>
+        <p>{project.description || "一个持续校准目标与现实的学习项目"}</p>
+      </div>
+    </div>
     {error && <div className="error-banner">部分项目数据暂时无法读取：{error}</div>}
     <button className={isStarterUser ? "overview-project-review starter" : "overview-project-review"} onClick={() => navigate("project-document")}><span className="file-icon"><BookOpen size={21}/></span><div>{isStarterUser && <span className="starter-badge">新手首步引导</span>}<h2>{isStarterUser ? "第一步：填写你的学习计划" : "回顾当前学习计划"}</h2><p>{isStarterUser ? "先写下学习目标、当前阶段安排与节奏假设，之后每次复盘都可以对照调整。" : "重新阅读当前计划与假设，确认它是否仍符合实际情况。"}</p></div><span className={isStarterUser ? "starter-cta" : ""}>{loading ? "正在读取…" : isStarterUser ? "去填写学习计划" : "打开学习计划"}<ArrowRight size={16}/></span></button>
     <div className="overview-activity-grid">

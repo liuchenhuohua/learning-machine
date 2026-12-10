@@ -12,12 +12,19 @@ import { ProjectVersionConfirmation } from "../../features/project-adjustment/Pr
 import { desktopApi, humanizeError } from "../../lib/desktop";
 
 const nav: { view: AppView; label: string; icon: typeof Home }[] = [
-  { view: "overview", label: "项目概览", icon: Home }, { view: "project-document", label: "学习计划", icon: BookOpenText }, { view: "feedback", label: "反馈", icon: MessageSquareText }, { view: "files", label: "资料与笔记", icon: FileStack }, { view: "history", label: "历史", icon: Clock3 }
+  { view: "overview", label: "项目概览", icon: Home },
+  { view: "project-document", label: "学习计划", icon: BookOpenText },
+  { view: "feedback", label: "反馈", icon: MessageSquareText },
+  { view: "files", label: "资料与笔记", icon: FileStack },
+  { view: "history", label: "历史", icon: Clock3 }
 ];
 
 export function WorkspaceShell() {
-  const { project, view, navigate, openProject, closeProject, recentProjects, theme, setTheme, projectAdjustment, requestLeaveAdjustment } = useAppStore(); const [switcherOpen, setSwitcherOpen] = useState(false);
+  const { project, view, navigate, openProject, closeProject, recentProjects, theme, setTheme, projectAdjustment, requestLeaveAdjustment } = useAppStore();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
   const hasUnsavedAdjustment = view === "project-adjustment" && Boolean(projectAdjustment && projectAdjustment.draftProjectContent !== projectAdjustment.originalProjectContent);
+
   function navigateWithGuard(target: AppView) {
     setSwitcherOpen(false);
     if (hasUnsavedAdjustment && target !== "project-version-confirmation") {
@@ -26,6 +33,7 @@ export function WorkspaceShell() {
     }
     navigate(target);
   }
+
   function closeProjectWithGuard() {
     setSwitcherOpen(false);
     if (hasUnsavedAdjustment) {
@@ -34,6 +42,7 @@ export function WorkspaceShell() {
     }
     closeProject();
   }
+
   function switchProjectWithGuard(targetProject: LearningProject) {
     setSwitcherOpen(false);
     if (project && targetProject.path === project.path) return;
@@ -43,44 +52,121 @@ export function WorkspaceShell() {
     }
     openProject(targetProject);
   }
+
   const switcherProjects = recentProjects.length > 0 ? recentProjects : (project ? [project] : []);
-  async function archive() { if (!project || !window.confirm("归档不会删除任何文件。确定要归档这个学习项目吗？")) return; if (!desktopApi.isNative()) return window.alert("项目已归档，所有文件保持不变。"); try { useAppStore.getState().openProject(await desktopApi.archiveProject(project.path)); } catch (cause) { window.alert(humanizeError(cause)); } }
-  async function reveal() { if (!project) return; if (!desktopApi.isNative()) return window.alert(`项目目录：${project.path}`); try { await desktopApi.revealProject(project.path); } catch (cause) { window.alert(humanizeError(cause)); } }
-  const active = view === "feedback-editor" ? "feedback" : view === "diff" ? "history" : view === "project-adjustment" || view === "project-version-confirmation" ? "project-document" : view;
-  return <div className="workspace">
-    <aside className="sidebar">
-      <div className="project-switcher-wrap">
-        <button className="project-switcher" aria-haspopup="menu" aria-expanded={switcherOpen} onClick={() => setSwitcherOpen(value => !value)}><div className="mini-monogram">研</div><div><strong>{project?.name}</strong><span>学习项目</span></div><ChevronDown size={15} /></button>
-        {switcherOpen && (
-          <div className="project-switcher-menu" role="menu" aria-label="切换学习项目">
-            <div className="project-switcher-section">最近学习项目</div>
-            {switcherProjects.map(item => {
-              const current = item.path === project?.path;
-              return (
-                <button key={item.path} role="menuitem" className={current ? "switcher-item current" : "switcher-item"} onClick={() => switchProjectWithGuard(item)}>
-                  <div className="switcher-item-copy">
-                    <strong>{item.name}</strong>
-                    <span>{item.path}</span>
-                  </div>
-                  {current && <Check size={14} />}
+
+  async function archive() {
+    setSwitcherOpen(false);
+    if (!project || !window.confirm("归档不会删除任何文件。确定要归档这个学习项目吗？")) return;
+    if (!desktopApi.isNative()) return window.alert("项目已归档，所有文件保持不变。");
+    try {
+      useAppStore.getState().openProject(await desktopApi.archiveProject(project.path));
+    } catch (cause) {
+      window.alert(humanizeError(cause));
+    }
+  }
+
+  async function reveal() {
+    if (!project) return;
+    if (!desktopApi.isNative()) return window.alert(`项目目录：${project.path}`);
+    try {
+      await desktopApi.revealProject(project.path);
+    } catch (cause) {
+      window.alert(humanizeError(cause));
+    }
+  }
+
+  const active = view === "feedback-editor"
+    ? "feedback"
+    : view === "diff"
+      ? "history"
+      : view === "project-adjustment" || view === "project-version-confirmation"
+        ? "project-document"
+        : view;
+
+  return (
+    <div className="workspace-shell">
+      <header className="floating-nav-wrap">
+        <div className="floating-nav">
+          <div className="project-switcher-wrap">
+            <button
+              className="project-switcher"
+              aria-haspopup="menu"
+              aria-expanded={switcherOpen}
+              onClick={() => setSwitcherOpen(value => !value)}
+            >
+              <span className="brand-dot" aria-hidden="true" />
+              <span className="switcher-label">学习机 · {project?.name}</span>
+              <ChevronDown size={14} />
+            </button>
+            {switcherOpen && (
+              <div className="project-switcher-menu" role="menu" aria-label="切换学习项目">
+                <div className="project-switcher-section">最近学习项目</div>
+                {switcherProjects.map(item => {
+                  const current = item.path === project?.path;
+                  return (
+                    <button
+                      key={item.path}
+                      role="menuitem"
+                      className={current ? "switcher-item current" : "switcher-item"}
+                      onClick={() => switchProjectWithGuard(item)}
+                    >
+                      <div className="switcher-item-copy">
+                        <strong>{item.name}</strong>
+                        <span>{item.path}</span>
+                      </div>
+                      {current && <Check size={14} />}
+                    </button>
+                  );
+                })}
+                <div className="project-switcher-divider" />
+                <button role="menuitem" className="switcher-item" onClick={archive}>
+                  <span className="switcher-action-row"><Archive size={14} />归档当前项目</span>
                 </button>
-              );
-            })}
-            <div className="project-switcher-divider" />
-            <button role="menuitem" className="switcher-item action" onClick={closeProjectWithGuard}>新建或打开其他项目…</button>
+                <button role="menuitem" className="switcher-item" onClick={closeProjectWithGuard}>
+                  <span className="switcher-action-row"><X size={14} />关闭当前项目</span>
+                </button>
+                <button role="menuitem" className="switcher-item action" onClick={closeProjectWithGuard}>
+                  新建或打开其他项目…
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <nav aria-label="项目导航">{nav.map(item => <button key={item.view} className={active === item.view ? "active" : ""} onClick={() => navigateWithGuard(item.view)}><item.icon size={17} />{item.label}</button>)}</nav>
-      <div className="sidebar-spacer" />
-      <button className="feedback-action" onClick={() => navigateWithGuard("feedback-editor")}><Plus size={17} />记录反馈</button>
-      <div className="sidebar-bottom"><button onClick={archive}><Archive size={16} />归档项目</button><button onClick={closeProjectWithGuard}><X size={16} />关闭项目</button></div>
-    </aside>
-    <section className="workarea">
-      <header className="topbar"><div className="breadcrumbs"><span>学习机</span><b>/</b><strong>{project?.name}</strong></div><div className="top-actions"><button aria-label="打开项目文件夹" onClick={reveal}><FolderOpen size={17} /></button><button aria-label="切换主题" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={17}/> : <Moon size={17}/>}</button></div></header>
-      <div className="content">{renderView(view)}</div>
-    </section>
-  </div>;
+
+          <nav className="nav-pills" aria-label="项目导航">
+            {nav.map(item => (
+              <button
+                key={item.view}
+                className={active === item.view ? "active" : ""}
+                onClick={() => navigateWithGuard(item.view)}
+              >
+                <item.icon size={15} />
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="top-actions">
+            <button aria-label="打开项目文件夹" title="打开项目文件夹" onClick={reveal}>
+              <FolderOpen size={16} />
+            </button>
+            <button
+              aria-label="切换主题"
+              title="切换日/夜模式"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button className="feedback-action" onClick={() => navigateWithGuard("feedback-editor")}>
+              <Plus size={15} />
+              记录反馈
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="content">{renderView(view)}</main>
+    </div>
+  );
 }
 
 function renderView(view: AppView) {
